@@ -1,0 +1,415 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#f3e6ff"><title>Rocky Pet Simulator</title>
+<style>
+:root{--ink:#2b2433;--lil:#dccbff;--pink:#ffd3e3;--mint:#c9f2dc;--sky:#cfe8ff;--butter:#fff1b8;--peach:#ffe0c9;--u:4px}
+*{box-sizing:border-box;font-family:'Trebuchet MS',Verdana,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(160deg,#ffe6f0 0%,#e8dcff 50%,#d5eeff 100%);display:flex;justify-content:center;align-items:center;overflow:hidden;color:var(--ink)}
+#app{width:100%;max-width:440px;height:100vh;height:100dvh;max-height:920px;background:#fdeef5;position:relative;border:3px solid var(--ink);display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+.card{background:#fffaf0;border:3px solid var(--ink);border-radius:14px;padding:8px;box-shadow:3px 3px 0 var(--ink)}
+.top{display:flex;gap:6px;align-items:center;padding:8px;font-weight:bold;font-size:14px;flex-wrap:wrap}
+.pill{background:var(--lil);color:var(--ink);border:3px solid var(--ink);border-radius:20px;padding:2px 10px;white-space:nowrap}.pill.y{background:var(--butter)}
+.xpt{flex:1;min-width:50px;height:12px;background:#fff;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.xpt div{height:100%;background:#b79cff}
+#scene{flex:1;min-height:0;position:relative;overflow:hidden;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);touch-action:none}
+#flr{position:absolute;left:0;right:0;bottom:0;height:24%;border-top:3px solid var(--ink)}
+#stage{position:absolute;top:0;bottom:0;left:0;width:100%}
+#bg,#pp{position:absolute;inset:0;pointer-events:none}
+#bg img,#stage>img{position:absolute;display:block;height:auto;pointer-events:none}
+#bg b{position:absolute}
+#rw{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*-9);height:calc(var(--u)*69);width:calc(var(--u)*46);z-index:2;pointer-events:none;transition:margin-left 1s linear,bottom .7s ease}
+#rw.onbed{bottom:calc(var(--u)*-4)}
+#rocky{position:absolute;inset:0;height:100%;width:100%;object-fit:contain;object-position:top;mix-blend-mode:multiply;transition:filter .5s}
+#of{position:absolute;inset:0;pointer-events:none}#of svg{width:100%;height:100%;display:block}
+.pv svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#foam{position:absolute;inset:0;pointer-events:none;z-index:3}
+.fm{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0 26%,#f4fbff 46%,#d6eeff 100%);border:2px solid #aed6f3;transform:translate(-50%,-50%);animation:fmIn .25s ease-out;box-shadow:inset -3px -4px 0 rgba(140,195,235,.35)}
+@keyframes fmIn{from{transform:translate(-50%,-50%) scale(0)}}
+.fm.pop{animation:fmOut .65s ease-in forwards}@keyframes fmOut{to{transform:translate(-50%,-160%) scale(1.5);opacity:0}}
+#soapc{position:fixed;display:none;width:74px;z-index:99;pointer-events:none;transform:translate(-50%,-50%)}
+#bf{z-index:2;display:none}
+#lampb{position:absolute;right:calc(var(--u)*1.5);bottom:calc(var(--u)*8);width:calc(var(--u)*26);z-index:4;cursor:pointer;display:none}
+#lampb img{width:100%;display:block}
+#tvb{position:absolute;left:calc(var(--u)*31);top:calc(var(--u)*13);width:calc(var(--u)*46);z-index:4;cursor:pointer;display:none}
+#tvb img{width:100%;display:block;animation:tvglow 2s ease-in-out infinite}#tvb:active img{transform:scale(.97)}
+@keyframes tvglow{0%,100%{filter:drop-shadow(0 0 6px #8fd8ff) drop-shadow(0 0 14px #c9a8ff)}50%{filter:drop-shadow(0 0 14px #bff0ff) drop-shadow(0 0 30px #ff9fd0)}}
+#bub.th{top:calc(var(--u)*-17);padding:4px 8px;border-radius:22px}#bub.th img{height:calc(var(--u)*12);display:block}
+#bub.th::after{content:'';position:absolute;bottom:-13px;left:50%;width:11px;height:11px;margin-left:-5px;background:#fff;border:3px solid var(--ink);border-radius:50%}
+#bub.th::before{content:'';position:absolute;bottom:-23px;left:50%;width:6px;height:6px;margin-left:2px;background:#fff;border:2px solid var(--ink);border-radius:50%}
+.needrot #rot{display:flex}
+#dark{position:absolute;inset:0;background:#1b1440;opacity:0;transition:opacity .6s;z-index:3;pointer-events:none}.sl #dark{opacity:.68}
+#toast{position:absolute;top:44%;left:0;right:0;text-align:center;font-weight:bold;z-index:8;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 5px #fff}#toast.on{opacity:1}
+#snote{position:absolute;left:50%;top:48%;transform:translateX(-50%);z-index:6;display:none;font-size:13px;font-weight:bold;text-align:center;white-space:nowrap}
+.pp{position:absolute;width:calc(var(--u)*10);z-index:4;cursor:pointer;pointer-events:auto!important;animation:pop .3s}@keyframes pop{from{transform:scale(0)}}
+#stats{position:absolute;top:8px;left:8px;width:118px;z-index:6;padding:6px}
+.bar{font-size:13px;display:flex;align-items:center;gap:4px;margin:2px 0}.track{flex:1;height:11px;background:#fff;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.fill{height:100%;transition:width .3s}
+#side{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:8px;z-index:6}
+.rb{width:46px;height:46px;border-radius:50%;font-size:22px;padding:0;background:var(--butter)}
+#aid{position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:6;padding:3px 8px;font-size:10px;font-weight:bold;border-radius:8px}
+#gb{position:absolute;bottom:10px;left:10px;z-index:6;display:none;width:auto;border-radius:20px;padding:6px 14px;font-size:13px}
+#tray{display:none;gap:8px;justify-content:space-around;flex-wrap:wrap;margin:6px 8px 0}#tray.on{display:flex}
+.it{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:3px 9px;text-align:center;font-size:26px;touch-action:none;cursor:grab}.it small{display:block;font-size:10px;font-weight:bold}
+.ghost{position:fixed;font-size:38px;pointer-events:none;z-index:99}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
+button{background:var(--lil);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:7px 2px;font-weight:bold;font-size:12px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}button:active{transform:translate(2px,2px);box-shadow:none}button.y{background:var(--butter)}button.on{background:var(--mint)}button:disabled{opacity:.5}
+.ov{position:absolute;inset:0;background:rgba(60,40,90,.45);display:none;align-items:center;justify-content:center;padding:12px;z-index:60}.ov.on{display:flex}.ov .card{width:100%;max-width:460px;max-height:94vh;max-height:94dvh;overflow:auto}
+.row{display:flex;justify-content:space-between;align-items:center;margin:5px 0;font-weight:bold;font-size:13px;gap:8px}.lst{max-height:330px;max-height:min(330px,calc(100dvh - 130px));overflow:auto;padding:2px}.lst h4{margin:8px 0 2px}
+.row .th{height:30px;width:38px;object-fit:contain;vertical-align:middle;margin-right:6px}
+.pv{position:relative;width:44px;height:66px;flex:none;background:#fff;border:2px solid var(--ink);border-radius:10px;overflow:hidden;display:block}.pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gl{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0}.gl button{padding:12px 4px}
+.how{font-size:13px;line-height:1.35;margin:6px 0}.how ol{margin:4px 0;padding-left:20px}.how div{margin:3px 0}
+.vs{display:flex;flex-direction:column;gap:6px;margin-top:6px}.vs button{width:100%;padding:10px}
+canvas.gc{display:block;margin:6px auto 0;border:3px solid var(--ink);border-radius:10px;touch-action:none;width:auto;max-width:100%;height:min(380px,calc(100dvh - 190px));aspect-ratio:300/380}
+.gm{margin:6px auto;display:grid;gap:6px;width:min(100%,calc(100dvh - 190px))}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr);width:min(100%,calc((100dvh - 190px)*1.3))}
+.hole{aspect-ratio:1;position:relative;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 88%,#8b6b52 0 38%,#d9c2a6 40% 100%);border:3px solid var(--ink);touch-action:manipulation}
+.hole img{position:absolute;left:12%;width:76%;bottom:-6%;transform:translateY(105%);transition:transform .12s;pointer-events:none;mix-blend-mode:multiply}.hole.up img{transform:translateY(0)}
+.hole.hit{background:radial-gradient(ellipse at 50% 88%,#8b6b52 0 38%,#ffe27a 40% 100%)}
+.cd{aspect-ratio:1;font-size:clamp(20px,7vw,34px);padding:0;background:var(--lil);display:flex;align-items:center;justify-content:center}.cd.f{background:#fff}.cd.d{background:var(--mint)}
+#menu{position:absolute;inset:0;background:linear-gradient(165deg,#ffe3ee 0%,#eadfff 48%,#d3ecff 100%);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 30px;overflow:auto}
+#menu h1{margin:0;font-size:32px;text-align:center;color:#6a4aa8;text-shadow:2px 2px 0 #fff;line-height:1.1}
+#menu .mb{display:flex;flex-direction:column;gap:12px;width:100%;max-width:300px}
+#menu button{width:100%;padding:14px;font-size:16px}
+#menu .mi{height:min(200px,28dvh);mix-blend-mode:multiply}
+#bub{position:absolute;top:-4px;left:50%;transform:translateX(-50%);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:3px 8px;font-size:12px;font-weight:bold;white-space:nowrap;display:none;z-index:5}
+.bub{position:absolute;border:2px solid #5bc0eb;background:rgba(255,255,255,.75);border-radius:50%;z-index:7;pointer-events:none;opacity:0;animation:bub 1.6s ease-out forwards}@keyframes bub{0%{transform:translateY(0) scale(.4);opacity:1}100%{transform:translateY(-130px) scale(1.2);opacity:0}}
+.wpb{height:12px;background:#fff;border:2px solid var(--ink);border-radius:8px;overflow:hidden;width:100%;margin-top:4px}.wpb div{height:100%;width:0;background:linear-gradient(90deg,#9fd8ff,#c9a8ff)}
+/* ---- HP landscape (layar pendek): scene di kiri, panel kontrol di kanan ---- */
+@media (orientation:landscape) and (max-height:560px){
+ #app{max-width:none;max-height:none;border-width:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,30vw,260px);grid-template-rows:auto minmax(0,1fr) auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+ #scene{grid-column:1;grid-row:1/4;border-top:0;border-bottom:0;border-right:3px solid var(--ink)}
+ .top{grid-column:2;grid-row:1;padding:6px;font-size:12px}
+ #tray{grid-column:2;grid-row:2;margin:0 6px;overflow:auto;align-content:center;min-height:0}
+ .nav{grid-column:2;grid-row:3;grid-template-columns:1fr 1fr;padding:6px}
+ .nav button{padding:4px 2px}
+ #stats{width:104px;padding:4px}.bar{margin:1px 0}
+ .rb{width:38px;height:38px;font-size:18px}
+ #menu{flex-direction:row;gap:28px}#menu .mi{height:min(220px,60dvh)}#menu h1{font-size:28px}
+ .ov{padding:6px}
+}
+#cut{position:absolute;inset:0;background:#2b2433;z-index:70;display:none;align-items:center;justify-content:center}#cut.on{display:flex}
+#cut canvas{display:block;background:#bfe7ff;border-radius:6px}
+#cuts{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:2;background:rgba(255,250,240,.92);padding:6px 12px;font-size:13px}
+#rot{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(165deg,#ffe3ee,#eadfff 50%,#d3ecff);color:#6a4aa8;font-weight:bold;text-align:center;padding:20px}
+#rot .ph{font-size:64px;animation:rotph 1.8s ease-in-out infinite}@keyframes rotph{0%,30%{transform:rotate(-90deg)}70%,100%{transform:rotate(0)}}
+@media (max-width:360px){#stats{width:100px}.rb{width:40px;height:40px}}
+</style></head><body><div id="app">
+<div class="top"><span class="pill" id="lv"></span><div class="xpt"><div id="xp"></div></div><span class="pill y" id="co"></span></div>
+<div id="scene"><div id="flr"></div>
+<div id="stage"><div id="bg"></div><div id="pp"></div>
+<div id="rw"><div id="bub"></div><img id="rocky" src="img/Rocky_Default.png" alt="Rocky"><div id="of"></div><div id="foam"></div></div>
+<img id="bf" src="img/dekor/bedfront.svg" alt="" draggable="false" style="left:calc(var(--u)*3);bottom:calc(var(--u)*14);width:calc(var(--u)*66)">
+<div id="tvb" onclick="games('room')" title="Main game"><img src="img/dekor/tv_ps.svg" alt="TV &amp; Console" draggable="false"></div>
+<div id="lampb" onclick="sleep()" title="Lampu"><img id="lampi" src="img/dekor/lampu_on.svg" alt="Lampu" draggable="false"></div></div>
+<div id="dark"></div><div id="toast"></div><div id="snote" class="card"></div>
+<div class="card" id="stats"></div><div class="card" id="aid"></div>
+<div id="side"><button class="rb" onclick="phone()">📱</button><button class="rb" onclick="outfit()">👕</button><button class="rb" onclick="openSet(1)">⚙️</button></div>
+</div>
+<img id="soapc" src="img/dekor/sabun.svg" alt="">
+<div class="card" id="tray"></div>
+<div class="nav"><button onclick="setRoom(0)">🍽️<br>Dapur</button><button onclick="setRoom(1)">🛁<br>Mandi</button><button onclick="setRoom(2)">🎮<br>Main</button><button onclick="setRoom(3)">🛏️<br>Tidur</button></div>
+<div id="cut"><canvas id="cvs" width="360" height="640"></canvas><button id="cuts" onclick="cutSkip()">⏭ Lewati</button></div>
+<div class="ov" id="ov"><div class="card" id="box"></div></div>
+<div id="rot"><div class="ph">📱</div><div style="font-size:18px">Putar HP ke posisi vertikal</div><div style="font-size:13px;font-weight:normal">Game ini dimainkan secara vertikal</div></div>
+<div id="menu"><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><h1>Rocky<br>Pet Simulator</h1><img class="mi" src="img/Rocky_Default.png" alt=""></div><div class="mb"><button style="background:var(--mint)" onclick="start()">MULAI</button><button class="y" onclick="openSet(0)">PENGATURAN</button><button style="background:var(--pink)" onclick="bye()">KELUAR</button></div></div>
+</div>
+<script>
+const $=i=>document.getElementById(i),cl=v=>Math.max(0,Math.min(100,v)),rnd=Math.random;
+let S={lang:((navigator.language||'id').slice(0,2)=='id'?'id':'en'),sf:1,coins:100,hun:80,hap:80,ene:80,cle:80,xp:0,lv:1,sl:0,sick:0,bad:0,dead:0,hue:0,room:3,inv:{apel:5,burger:2,kue:1,obat:1},decor:{},out:{},poops:[],speed:1,own:{0:1},nt:1,mu:1,wx:0,tx:0,ai:'IDLE',urg:0,auto:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('rocky')||'{}'))}catch(e){}
+
+/* ===== BAHASA (ID/EN): kamus fragmen teks; teks di luar tag HTML diterjemahkan otomatis ===== */
+const EN={"Putar HP ke posisi vertikal":"Rotate your phone to portrait","Game ini dimainkan secara vertikal":"This game is played in portrait mode","Lewati":"Skip","Sedang diperiksa...":"Being examined...","Sembuh!":"Healed!","Rocky meninggal":"Rocky has passed away","Rocky sedang tidur di Kamar Tidur":"Rocky is sleeping in the Bedroom","Rocky sedang tidur":"Rocky is sleeping","Rocky ketiduran sendiri":"Rocky fell asleep by himself","Rocky bangun!":"Rocky woke up!","Rocky terlalu lama lapar/kelelahan.":"Rocky was hungry/exhausted for too long.","Rocky sakit! Beri obat":"Rocky is sick! Give him medicine","Rocky tidak sakit":"Rocky is not sick","Rocky sembuh!":"Rocky is healed!","Rocky hidup lagi!":"Rocky is alive again!","Rocky sudah bersih penuh, tidak dapat koin":"Rocky is already fully clean, no coins","Rocky diperiksa & pulih":"Rocky was checked & recovered","Rocky senang jalan-jalan":"Rocky enjoyed the trip","Rocky jadi lebih senang!":"Rocky is happier now!","Aku lapar...":"I'm hungry...","Aku kotor":"I'm dirty","Ngantuk...":"Sleepy...","Main yuk!":"Let's play!","Aku sakit":"I'm sick","Seret ke Rocky!":"Drag it to Rocky!","Elus-elus Rocky dengan jarimu sampai berbusa!":"Rub Rocky with your finger until he's foamy!","Stok habis! Beli di":"Out of stock! Buy at","Nyam!":"Yum!","Bersih & wangi!":"Clean & fresh!","Rocky sudah wangi":"Rocky is already fresh","Bersih!":"Clean!","Lampu mati... Zzz":"Lights off... Zzz","Selamat pagi!":"Good morning!","Koin kurang!":"Not enough coins!","Outfit dipakai!":"Outfit equipped!","Revive Rocky":"Revive Rocky","Terima kasih sudah bermain!":"Thanks for playing!","Kembali ke menu game":"Back to game menu","Kembali ke ruangan":"Back to room","Kembali ke HP":"Back to phone","Kembali ke menu":"Back to menu","Kembali":"Back","KEMBALI":"BACK","Menu utama":"Main menu","Menu game":"Game menu","Main lagi":"Play again","Main game":"Play games","Cara bermain:":"How to play:","Tujuan:":"Goal:","Hadiah:":"Reward:","MULAI":"START","▶ MULAI":"▶ START","PENGATURAN":"SETTINGS","KELUAR":"EXIT","Bahasa":"Language","Notifikasi":"Notifications","Musik":"Music","Efek suara":"Sound effects","Kecepatan waktu":"Time speed","Normal: tiap status turun 1 per menit.":"Normal: each stat drops 1 per minute.","AI log (state Rocky)":"AI log (Rocky state)","Selesai!":"Finished!","Skor":"Score","Langkah":"Moves","Berhenti":"Stop","Tutup":"Close","HP Rocky":"Rocky's Phone","Makanan & obat":"Food & medicine","Dekor ruangan":"Room decor","Warna kulit":"Skin color","stok":"stock","Dimiliki":"Owned","Dipakai":"In use","Pakai":"Use","Pulang":"Go home","Menuju":"Heading to","Sampai di":"Arrived at","Kamar Mandi":"Bathroom","Ruang Bermain":"Playroom","Kamar Tidur":"Bedroom","Dapur":"Kitchen","Mandi":"Bath","Main":"Play","Tidur":"Sleep","Apel":"Apple","Kue":"Cake","Obat":"Medicine","Mesin kopi":"Coffee machine","Tanaman":"Plant","Lilin wangi":"Scented candle","Bebek karet":"Rubber duck","Bola":"Ball","Easel lukis":"Painting easel","Sofa mini":"Mini sofa","Lampu hias":"Decor lantern","Ungu":"Purple","Hijau":"Green","Biru":"Blue","Polos":"Plain","Topi":"Cap","Kacamata":"Sunglasses","Mobil-mobilan":"Toy Car","Rocky Terbang":"Flappy Rocky","Tangkap Makanan":"Catch the Food","Ketuk Rocky":"Whack Rocky","Pasangan Kartu":"Card Match","Rocky Lompat":"Rocky Jump"};
+const KEYS=Object.keys(EN).sort((a,b)=>b.length-a.length);
+const ENRE=new RegExp(KEYS.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+const tr=s=>{if(S.lang!='en'||!s)return s;return String(s).split(/(<[^>]*>)/).map(p=>p[0]=='<'?p:p.replace(ENRE,m=>EN[m])).join('')};
+const L=(id,en)=>S.lang=='en'?en:id;
+const ORIG=new WeakMap();
+function tNodes(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!ORIG.has(n))ORIG.set(n,n.nodeValue);n.nodeValue=tr(ORIG.get(n))}}
+function applyLang(){document.documentElement.lang=S.lang;['menu','rot','cut'].forEach(i=>tNodes($(i)));document.querySelectorAll('.nav').forEach(tNodes)}
+function setLang(l,g){S.lang=l;applyLang();if($('bg').innerHTML){renderRoom();render()}if(g!==undefined)openSet(g);sfx('click');try{localStorage.setItem('rocky',JSON.stringify(S))}catch(e){}}
+/* ===== SUARA: efek & musik disintesis dengan WebAudio (tanpa file audio) ===== */
+let AC=null,MG=null,SG=null,musT=null,nextT=0,mb=0,mn=0;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.11;MG.connect(AC.destination);SG=AC.createGain();SG.gain.value=.55;SG.connect(AC.destination)}catch(e){return null}}
+ if(AC.state=='suspended')AC.resume();return AC}
+function tone(f,d,type,v,at,dest,slide){const a=ac();if(!a)return;const t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+ g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v||.25,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(dest||SG);o.start(t);o.stop(t+d+.05)}
+function noise(d,v,fq,at){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;
+ const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=fq||3000;f.Q.value=.8;const g=a.createGain(),t=a.currentTime+(at||0);g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(SG);s.start(t)}
+const SFX={click:()=>tone(720,.07,'triangle',.18),
+ coin:()=>{tone(988,.07,'square',.09);tone(1319,.16,'square',.09,.07)},
+ eat:()=>{noise(.06,.25,1200);noise(.06,.25,1000,.1);tone(520,.12,'sine',.18,.2,0,780)},
+ lvl:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.22,i*.1)),
+ foam:()=>noise(.09,.1,5500),
+ pop:()=>{[0,.07,.14,.21].forEach((t,i)=>tone(500+i*160,.09,'sine',.18,t,0,1300+i*100))},
+ clean:()=>{tone(880,.08,'triangle',.2);tone(1175,.14,'triangle',.2,.08)},
+ lamp:()=>{noise(.03,.3,2500);tone(300,.06,'square',.1,.02)},
+ sleep:()=>[392,330,262].forEach((f,i)=>tone(f,.45,'sine',.18,i*.28)),
+ wake:()=>[262,330,392,523].forEach((f,i)=>tone(f,.25,'triangle',.18,i*.12)),
+ bad:()=>{tone(300,.22,'sawtooth',.14,0,0,150)},
+ win:()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.2,i*.1)),
+ jump:()=>tone(300,.18,'square',.1,0,0,700),
+ flap:()=>tone(420,.1,'triangle',.18,0,0,640),
+ flip:()=>tone(600,.06,'triangle',.18),
+ match:()=>{tone(784,.1,'sine',.22);tone(1047,.18,'sine',.22,.09)},
+ hit:()=>{tone(220,.12,'square',.16,0,0,110);noise(.06,.2,900)},
+ sick:()=>tone(330,.4,'sine',.2,0,0,220)};
+function sfx(n){if(!S.sf)return;try{SFX[n]&&SFX[n]()}catch(e){}}
+const TRK={
+main:{st:.36,w:'sine',v:.5,ch:[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,329.6]],pat:[0,1,2,3,2,1,2,1],bass:8,hi:1},
+car:{st:.2,w:'square',v:.2,ch:[[220,261.6,329.6,440],[174.6,220,261.6,349.2],[261.6,329.6,392,523.3],[196,246.9,293.7,392]],pat:[0,2,1,3,0,2,3,2],bass:4},
+fly:{st:.42,w:'triangle',v:.4,ch:[[293.7,349.2,440,587.3],[233,293.7,349.2,466],[261.6,329.6,392,523.3],[220,277,329.6,440]],pat:[0,1,2,3,3,2,1,2],bass:8,hi:1},
+catch:{st:.26,w:'triangle',v:.4,ch:[[261.6,329.6,392,523.3],[196,246.9,293.7,392],[220,261.6,329.6,440],[174.6,220,261.6,349.2]],pat:[0,3,1,3,2,3,1,3],bass:4},
+whack:{st:.17,w:'square',v:.17,ch:[[329.6,392,493.9,659.3],[293.7,370,440,587.3],[261.6,329.6,392,523.3],[246.9,311,370,493.9]],pat:[0,2,0,3,1,3,2,3],bass:4},
+memory:{st:.5,w:'sine',v:.45,ch:[[523.3,659.3,784,1047],[440,523.3,659.3,880],[349.2,440,523.3,698.5],[392,493.9,587.3,784]],pat:[0,1,2,3,2,1,3,2],bass:0,hi:0},
+cafe:{st:.38,w:'triangle',v:.34,ch:[[293.7,349.2,440,523.3],[196,246.9,293.7,349.2],[261.6,329.6,392,493.9],[220,277.2,329.6,392]],pat:[0,2,3,2,1,3,2,1],bass:4},
+mall:{st:.22,w:'square',v:.1,ch:[[523.3,659.3,784,1047],[392,493.9,587.3,784],[440,523.3,659.3,880],[349.2,440,523.3,698.5]],pat:[0,1,2,3,2,1,3,2],bass:4},
+jump:{st:.19,w:'sawtooth',v:.12,ch:[[164.8,196,246.9,329.6],[220,261.6,329.6,440],[146.8,185,220,293.7],[196,246.9,293.7,392]],pat:[0,2,3,2,0,3,2,1],bass:4}};
+let curT='main';
+function setTrack(n){if(curT==n)return;curT=n;mb=0;mn=0;if(AC)nextT=AC.currentTime+.1}
+function musStep(){const a=AC;if(!a||curT=='none')return;const T=TRK[curT]||TRK.main;if(nextT<a.currentTime)nextT=a.currentTime+.05;
+ while(nextT<a.currentTime+.5){const ch=T.ch[mb%4],i=mn%8,at=nextT-a.currentTime;
+  tone(ch[T.pat[i]],T.st*1.5,T.w,T.v,at,MG);
+  if(T.bass&&i%(T.bass==8?8:T.bass)==0){tone(ch[0]/2,T.st*(T.bass==8?4:2),'triangle',.45,at,MG);if(T.bass==8)tone(ch[2],T.st*4,'sine',.18,at,MG)}
+  if(T.hi&&(i==4||i==6))tone(ch[3]*2,T.st*1.3,'triangle',.16,at,MG);
+  mn++;if(mn%8==0)mb++;nextT+=T.st}}
+function musicOn(){if(!S.mu||musT)return;if(!ac())return;nextT=AC.currentTime+.1;musT=setInterval(musStep,150)}
+function musicOff(){clearInterval(musT);musT=null}
+function setMusic(v){S.mu=v?1:0;v?musicOn():musicOff()}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;document.hidden?AC.suspend():AC.resume()});
+document.addEventListener('pointerdown',e=>{if(S.mu&&!musT&&$('menu').style.display=='none')musicOn()},{capture:true});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('click')},true);
+/* ===== layout: satu "panggung" (stage) selalu proporsional, apa pun ukuran/orientasi layar ===== */
+const U=n=>`calc(var(--u)*${n})`;
+function fit(){const s=$('scene'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const sw=Math.min(W,H*.92),st=$('stage');st.style.width=sw+'px';st.style.left=(W-sw)/2+'px';document.documentElement.style.setProperty('--u',(sw/100)+'px')}
+fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,150));if(window.ResizeObserver)new ResizeObserver(fit).observe($('scene'));
+const POS={l:'left',r:'right',t:'top',b:'bottom',w:'width'};
+const pos=p=>{let s='';for(const k in POS)if(p[k]!==undefined)s+=`${POS[k]}:${U(p[k])};`;return s};
+const im=(f,p,x)=>`<img src="img/dekor/${f}.svg" alt="" draggable="false" style="${pos(p)}${x||''}">`;
+const bx=s=>`<b style="${s}"></b>`;
+const R=[
+{n:'Dapur',c:'#ffeccc',f:'#e8c9a0',h:im('jendela',{l:33,t:8,w:22})+im('rak',{l:60,t:12,w:24})
+ +bx(`left:-60vw;right:-60vw;top:${U(46)};bottom:24%;background:#f6dcc0;border-top:3px solid #2b2433`)
+ +bx(`left:-60vw;right:-60vw;top:${U(43)};height:${U(3.4)};background:#d9a06c;border-top:3px solid #2b2433`)
+ +im('piring',{l:4,t:31,w:20})+im('panci',{l:27,t:28.5,w:17})+im('wajan',{l:47,t:32,w:24})},
+{n:'Kamar Mandi',c:'#cdeef2',f:'#a9d6dc',h:bx('left:-60vw;right:-60vw;top:0;bottom:0;background:repeating-linear-gradient(90deg,transparent 0 38px,#ffffff88 38px 40px),repeating-linear-gradient(0deg,transparent 0 38px,#ffffff88 38px 40px)')
+ +im('shower',{l:5,t:25,w:15})+im('cermin',{l:33,t:8,w:17})+im('handuk',{l:76,t:8,w:9})
+ +bx(`left:${U(56)};width:${U(20)};top:${U(27)};height:${U(2.4)};background:#d9a06c;border:3px solid #2b2433;border-radius:4px`)+im('sikat_gigi',{l:59,t:15.2,w:9})
+ +im('bak_mandi',{l:28,b:11,w:66})},
+{n:'Ruang Bermain',c:'#def5cf',f:'#bcdd98',h:bx(`left:${U(14)};right:${U(14)};bottom:${U(3)};height:${U(13)};border-radius:50%;background:#ffc7dc;border:3px solid #2b2433`)+im('boneka',{l:70,b:11,w:13})},
+{n:'Kamar Tidur',c:'#fbdde2',f:'#f2b8bf',h:im('jendela_tirai',{l:33,t:5,w:34})+im('bingkai',{l:4,t:28,w:11})+im('bed',{l:3,b:14,w:66})}];
+const FOOD=[['apel','🍎','Apel',{hun:15,xp:4},5],['burger','🍔','Burger',{hun:35,xp:8},15],['kue','🍰','Kue',{hun:20,hap:20,xp:10},25],['obat','💊','Obat',{med:1,xp:5},20]];
+/* dekor: [id, file gambar, nama, harga, ruangan, posisi] */
+const DEC=[['kopi','mesin_kopi','Mesin kopi',40,0,{l:75,t:25.7,w:14}],['tan','tanaman','Tanaman',30,0,{r:4,b:9,w:12}],
+['lilin','lilin','Lilin wangi',25,1,{l:66,t:16.2,w:7}],['bebek','bebek','Bebek karet',20,1,{l:4,b:9,w:13}],
+['bola','bola','Bola',35,2,{l:60,b:8,w:9}],['lukis','easel','Easel lukis',50,2,{r:2,b:11,w:15}],
+['sofa','sofa','Sofa mini',60,2,{l:0,b:14,w:35}],['lampu','lampu_hias','Lampu hias',45,3,{l:70,t:0,w:10}]];
+/* ===== OUTFIT: digambar SVG mengikuti bentuk tubuh Rocky (bukan emoji kecil) ===== */
+const SP={Default:{t:17,b:323,e:131,c:210},Lapar:{t:87,b:392,e:190,c:290},Sakit:{t:82,b:356,e:165,c:250}};
+const bodyPath=(sp,i)=>{const t=sp.t+i,b=sp.b-i,x0=36+i,x1=283-i,r=(x1-x0)/2,cy=t+r;return `M${x0},${cy} A${r},${r} 0 0 1 ${x1},${cy} L${x1},${b-44} Q${x1},${b} ${x1-44},${b} L${x0+44},${b} Q${x0},${b} ${x0},${b-44} Z`};
+const wave=(c,a)=>{let p=`M34 ${c}`;for(let i=0;i<7;i++)p+=` q18.1 ${a} 36.2 0`;return p};
+const star=(x,y,r)=>`<path d="M${x} ${y-r} L${x+r*.3} ${y-r*.3} L${x+r} ${y} L${x+r*.3} ${y+r*.3} L${x} ${y+r} L${x-r*.3} ${y+r*.3} L${x-r} ${y} L${x-r*.3} ${y-r*.3}Z" fill="#fff" stroke="none"/>`;
+const clip=(sp,id)=>`<clipPath id="${id}"><path d="${bodyPath(sp,5)}"/></clipPath>`;
+const BODY={
+summer:(sp,id)=>{const c=sp.c,b=sp.b;let fl='';for(let j=0;j<5;j++)for(let i=0;i<6;i++){const x=58+i*44+(j%2)*22,y=c+32+j*32;fl+=`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="none"/><circle cx="${x}" cy="${y}" r="3.5" fill="#ffd23f" stroke="none"/>`}
+ return clip(sp,id)+`<g clip-path="url(#${id})"><path d="${wave(c,16)} V${b+12} H34Z" fill="#ff9fb8" stroke="none"/>${fl}<path d="${wave(c,16)}" fill="none"/></g>`},
+coat:(sp,id)=>{const c=sp.c,b=sp.b;let q='';for(let y=c+34;y<b;y+=30)q+=`<path d="M34 ${y} H286" stroke="#5f9fd6" stroke-width="4" fill="none"/>`;
+ return clip(sp,id)+`<g clip-path="url(#${id})"><path d="M34 ${c} H286 V${b+12} H34Z" fill="#8ec5f5" stroke="none"/>${q}<path d="M160 ${c} V${b+12}" stroke="#fff" stroke-width="7" fill="none"/><path d="M34 ${c} H286" fill="none"/><circle cx="146" cy="${c+60}" r="7" fill="#ffe27a"/><circle cx="174" cy="${c+60}" r="7" fill="#ffe27a"/></g>`
+ +`<path d="M214 ${c+24} l42 -4 l8 78 h-46Z" fill="#ff8fa3"/><path d="M222 ${c+98} v14 M236 ${c+98} v14 M250 ${c+98} v14" fill="none" stroke-width="4"/><path d="M30 ${c-14} Q160 ${c+24} 290 ${c-14} V${c+14} Q160 ${c+50} 30 ${c+14}Z" fill="#ff8fa3"/><path d="M70 ${c+4} l6 26 M120 ${c+14} l6 26 M200 ${c+14} l6 26 M250 ${c+4} l6 26" stroke="#fff" stroke-width="6" fill="none"/>`},
+gown:(sp,id)=>{const c=sp.c,b=sp.b;let pe='';for(let i=0;i<9;i++){const a=Math.PI*i/8;pe+=`<circle cx="${80+160*i/8}" cy="${c+2+20*Math.sin(a)}" r="7" fill="#fff"/>`}
+ return `<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fb1"/><stop offset="1" stop-color="#c9a8ff"/></linearGradient>`+clip(sp,id)+`<g clip-path="url(#${id})"><path d="${wave(c,16)} V${b+12} H34Z" fill="url(#${id}g)" stroke="none"/><path d="${wave(c,16)}" fill="none"/><path d="M34 ${c+44} H286 V${c+66} H34Z" fill="#ffd23f"/><circle cx="160" cy="${c+55}" r="9" fill="#ff6b8b"/>${star(80,c+92,9)}${star(220,c+86,7)}${star(140,c+96,6)}${star(250,c+104,8)}${star(60,c+120,6)}${star(180,c+118,9)}${star(110,c+130,5)}${star(240,c+135,5)}</g>${pe}`}};
+const FACE={sun:sp=>{const y=sp.e;return `<path d="M64 ${y-8} L38 ${y-18} M244 ${y-8} L282 ${y-18}" fill="none" stroke-width="6"/><rect x="64" y="${y-30}" width="86" height="66" rx="26" fill="#2f2d45"/><rect x="158" y="${y-30}" width="86" height="66" rx="26" fill="#2f2d45"/><path d="M148 ${y-6} Q154 ${y-12} 160 ${y-6}" fill="none" stroke-width="6"/><path d="M80 ${y-14} L100 ${y-24} M174 ${y-14} L194 ${y-24}" stroke="#fff" stroke-width="6" opacity=".75" fill="none"/>`}};
+const HAT={
+cap:sp=>{const t=sp.t;return `<path d="M72 ${t+50} Q72 ${t-8} 160 ${t-8} Q248 ${t-8} 248 ${t+50}Z" fill="#8ec5f5"/><path d="M160 ${t-8} V${t+50}" fill="none" stroke-width="3"/><path d="M200 ${t+38} Q304 ${t+32} 302 ${t+58} Q250 ${t+64} 196 ${t+54}Z" fill="#6aa9e0"/><circle cx="160" cy="${t-8}" r="8" fill="#ffe27a"/>`},
+straw:sp=>{const t=sp.t;return `<ellipse cx="160" cy="${t+44}" rx="142" ry="26" fill="#ffe08a"/><path d="M98 ${t+42} Q98 ${t-24} 160 ${t-24} Q222 ${t-24} 222 ${t+42}Z" fill="#ffe08a"/><path d="M99 ${t+28} Q160 ${t+44} 221 ${t+28} L222 ${t+42} Q160 ${t+58} 98 ${t+42}Z" fill="#ff8fb1"/><circle cx="206" cy="${t+34}" r="11" fill="#fff"/><circle cx="206" cy="${t+34}" r="4" fill="#ffd23f" stroke="none"/>`},
+beanie:sp=>{const t=sp.t;return `<path d="M82 ${t+58} Q82 ${t-16} 160 ${t-16} Q238 ${t-16} 238 ${t+58}Z" fill="#bfe3ff"/><path d="M92 ${t+22} Q160 ${t-6} 228 ${t+22}" fill="none" stroke="#ff9fb8" stroke-width="10"/><rect x="76" y="${t+40}" width="168" height="30" rx="14" fill="#ff9fb8"/><path d="M110 ${t+42} V${t+68} M140 ${t+42} V${t+68} M170 ${t+42} V${t+68} M200 ${t+42} V${t+68}" stroke-width="3" fill="none"/><circle cx="160" cy="${t-28}" r="20" fill="#fff"/>`},
+crown:sp=>{const t=sp.t;return `<path d="M100 ${t+10} L98 ${t-30} L130 ${t-6} L160 ${t-42} L190 ${t-6} L222 ${t-30} L220 ${t+10}Z" fill="#ffd23f"/><rect x="98" y="${t+6}" width="124" height="26" rx="8" fill="#ffd23f"/><circle cx="130" cy="${t+19}" r="6" fill="#6ec1ff"/><circle cx="160" cy="${t+19}" r="6" fill="#ff6b8b"/><circle cx="190" cy="${t+19}" r="6" fill="#6ee79a"/><circle cx="160" cy="${t-28}" r="6" fill="#ff6b8b"/>`}};
+const OUT=[['Polos',{},1],['Topi',{h:'cap'},1],['Kacamata',{f:'sun'},3],['Summer',{h:'straw',b:'summer'},5],['Winter',{h:'beanie',b:'coat'},10],['Met Gala',{h:'crown',b:'gown'},30]];
+let OID=0;
+function ofSVG(o,spn){const sp=SP[spn]||SP.Default;let g='';const id=()=>'oc'+(++OID);
+ if(o.b&&BODY[o.b])g+=BODY[o.b](sp,id());if(o.f&&FACE[o.f])g+=FACE[o.f](sp);if(o.h&&HAT[o.h])g+=HAT[o.h](sp);
+ return `<svg viewBox="0 0 320 480" xmlns="http://www.w3.org/2000/svg" stroke="#1a1a1a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${g}</svg>`}
+const SK=[['Ungu',0,0],['Pink',60,40],['Hijau',170,50],['Biru',300,60]];
+const TR=[['☕ Kafe Duta',30,{hap:30,hun:10,xp:12}],['🏥 RS Bethesda',20,{med:1,xp:8}],['🛍️ Galleria Mall',10,{hap:20,xp:6}]];
+let T=[],G={};
+/* PARAMETER TUNING (baseline -> tuning): decay 40 -> 1 poin/menit | th 25 -> 30 | poop 180 -> 240 dtk | reward 2 -> 3 koin/skor */
+const CFG={decay:1,th:30,poop:240,reward:3,autoSleep:8,wander:70},AL=[];
+const BUB={LAPAR:'Aku lapar... \u{1F354}',KOTOR:'Aku kotor \u{1F6C1}',NGANTUK:'Ngantuk... \u{1F634}',BOSAN:'Main yuk! \u{1F3AE}',SAKIT:'Aku sakit \u{1F48A}',TIDUR:'\u{1F4A4}',MATI:'',IDLE:''};
+const SPR={IDLE:'Default',LAPAR:'Lapar',KOTOR:'Kotor',NGANTUK:'Ngantuk',BOSAN:'Bosan',SAKIT:'Sakit',TIDUR:'Tidur',MATI:'Sakit'};
+const spGeo=n=>n=='Lapar'?'Lapar':n=='Sakit'?'Sakit':'Default';
+/* GAME AI: FSM + utility. Rocky memilih state dari skor urgensi kebutuhan (100 - stat), dengan hysteresis +10 agar tidak berkedip */
+let NB=0;
+function ai(){let n;
+ if(S.dead)n='MATI';else if(S.sick)n='SAKIT';
+ else{if(!S.sl&&S.ene<=CFG.autoSleep){S.sl=1;S.auto=1;NB=1;toast('Rocky ketiduran sendiri \u{1F4A4}');sfx('sleep')}
+  if(S.sl&&S.auto&&S.ene>=60){S.sl=0;S.auto=0;toast('Rocky bangun!');sfx('wake')}
+  if(S.sl)n='TIDUR';
+  else{const sc={LAPAR:100-S.hun,KOTOR:100-S.cle+S.poops.length*10,NGANTUK:100-S.ene,BOSAN:100-S.hap},st={LAPAR:S.hun,KOTOR:S.cle,NGANTUK:S.ene,BOSAN:S.hap};
+   let b='IDLE',m=100-CFG.th-.01;for(const k in sc)if(sc[k]>m){m=sc[k];b=k}S.urg=b=='IDLE'?0:Math.round(m);
+   n=(st[S.ai]!==undefined&&st[S.ai]<CFG.th+10)?S.ai:b}}
+ if(n!=S.ai){AL.unshift(new Date().toLocaleTimeString('id-ID')+'  '+S.ai+' \u2192 '+n);AL.length=Math.min(AL.length,8);S.ai=n}}
+function wander(){if(S.ai=='IDLE'||S.ai=='BOSAN'){if(rnd()<.4)S.tx=(rnd()*2-1)*CFG.wander;S.wx+=(S.tx-S.wx)*.4}}
+function toast(t){const e=$('toast');e.textContent=tr(t);e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',1400)}
+function gain(x){S.xp+=x;const n=30*S.lv;if(S.xp>=n){S.xp-=n;S.lv++;S.coins+=10*S.lv;toast('⭐ Level '+S.lv+'! Bonus 🪙'+10*S.lv);sfx('lvl')}}
+function pick(){return SPR[S.ai]||'Default'}
+function renderRoom(){const r=R[S.room];$('scene').style.background=r.c;$('flr').style.background=r.f;
+ let h='';DEC.forEach(x=>{if(S.decor[x[0]]&&x[4]==S.room)h+=im(x[1],x[5])});
+ $('bg').innerHTML=r.h+h;$('lampb').style.display=S.room==3?'block':'none';$('tvb').style.display=S.room==2?'block':'none';
+ $('foam').innerHTML='';W.p=0;W.c0=S.cle;
+ $('tray').className='card'+(S.room<2?' on':'');if(S.room==0)T=FOOD;
+ if(S.room==0)$('tray').innerHTML=tr(T.map((f,i)=>`<div class="it" onpointerdown="drag(event,${i})">${f[1]}<small>${f[2]} ×${S.inv[f[0]]}</small></div>`).join('')+'<div style="width:100%;font-size:11px;font-weight:bold;text-align:center">Seret ke Rocky!</div>');
+ else if(S.room==1)$('tray').innerHTML=tr(`<div style="display:flex;align-items:center;gap:10px;width:100%"><img src="img/dekor/sabun.svg" style="height:46px" alt="Sabun"><div style="font-size:12px;font-weight:bold;flex:1">🧼 Elus-elus Rocky dengan jarimu sampai berbusa!<div class="wpb"><div id="wp"></div></div></div></div>`);
+ else $('tray').innerHTML='';
+ renderPoop()}
+function renderPoop(){$('pp').innerHTML=S.poops.filter(p=>p.r==S.room).map(p=>`<img class="pp" src="img/dekor/kotoran.svg" alt="" draggable="false" style="left:${p.x}%;bottom:${p.y}%" onpointerdown="clean(${p.id})">`).join('')}
+let lastOF='',lastC=S.coins;
+function render(){ai();if(NB){NB=0;if(S.room!=3){S.room=3;renderRoom()}}
+ const bed=S.sl&&S.room==3,away=S.sl&&S.room!=3;
+ $('rw').className=bed?'onbed':'';$('rw').style.marginLeft=bed?U(-14):U(S.wx/4.2*(S.room==3?.5:1));$('rw').style.visibility=away?'hidden':'visible';
+ $('bf').style.display=bed?'block':'none';$('snote').style.display=away?'block':'none';$('snote').textContent=tr('💤 Rocky sedang tidur di Kamar Tidur');
+ $('lampi').src='img/dekor/'+(S.sl?'lampu_off':'lampu_on')+'.svg';
+ if(S.ai=='BOSAN'){if(!$('bub').classList.contains('th')){$('bub').className='th';$('bub').innerHTML='<img src="img/dekor/tv_ps.svg" alt="">'}}else{$('bub').className='';$('bub').textContent=tr(BUB[S.ai])}$('bub').style.display=BUB[S.ai]&&!away?'block':'none';$('aid').textContent='\u{1F9E0} AI: '+S.ai+(S.urg?' \u00b7 urgensi '+S.urg:'');$('lv').textContent='Lv '+S.lv;$('co').textContent='🪙 '+S.coins;if(S.coins>lastC)sfx('coin');lastC=S.coins;$('xp').style.width=100*S.xp/(30*S.lv)+'%';
+ $('stats').innerHTML=[['🍖',S.hun,'#ffb27a'],['😊',S.hap,'#ffe27a'],['⚡',S.ene,'#8fd3f4'],['🫧',S.cle,'#8fe3a8']].map(s=>`<div class="bar">${s[0]}<div class="track"><div class="fill" style="width:${s[1]}%;background:${s[2]}"></div></div></div>`).join('');
+ const sn=pick();$('rocky').src='img/Rocky_'+sn+'.png';$('rocky').style.filter=(S.dead?'grayscale(1) ':'')+'hue-rotate('+S.hue+'deg)';
+ const k=sn+JSON.stringify(S.out);if(k!=lastOF){lastOF=k;$('of').innerHTML=ofSVG(S.out||{},spGeo(sn))}
+ $('scene').className=(S.sl&&S.room==3)?'sl':'';
+ try{localStorage.setItem('rocky',JSON.stringify(S))}catch(e){}}
+function setRoom(i,dir){i=Math.max(0,Math.min(3,i));if(i==S.room&&dir===undefined&&$('bg').innerHTML)return;const dr=i>S.room?1:-1;S.room=i;renderRoom();$('bg').animate([{transform:`translateX(${dr*50}px)`,opacity:.2},{transform:'none',opacity:1}],220);render()}
+/* ===== geser ruangan + mandi: Rocky digosok (dielus) dengan sabun, bukan drag & drop ===== */
+let sx=null,SC=null,W={p:0,c0:0};const NEED=650;
+const inRocky=e=>{const r=$('rocky').getBoundingClientRect();return e.clientX>r.left+r.width*.1&&e.clientX<r.right-r.width*.1&&e.clientY>r.top&&e.clientY<r.top+r.height*.7};
+const soapMove=e=>{const s=$('soapc');s.style.left=e.clientX+'px';s.style.top=e.clientY+'px'};
+function endScrub(){SC=null;$('soapc').style.display='none'}
+function addFoam(e){const r=$('rw').getBoundingClientRect(),k=r.width/200,f=$('foam'),b=document.createElement('div'),s=(16+rnd()*28)*k;
+ b.className='fm';b.style.cssText=`left:${e.clientX-r.left+(rnd()*18-9)*k}px;top:${e.clientY-r.top+(rnd()*18-9)*k}px;width:${s}px;height:${s}px`;f.appendChild(b);while(f.children.length>95)f.firstChild.remove();
+ if(rnd()<.4)floatBub(e.clientX,e.clientY)}
+function floatBub(cx,cy){const sr=$('scene').getBoundingClientRect(),q=document.createElement('div'),z=8+rnd()*18;q.className='bub';q.style.cssText=`width:${z}px;height:${z}px;left:${cx-sr.left}px;top:${cy-sr.top}px;animation-delay:${rnd()*.2}s`;$('scene').appendChild(q);setTimeout(()=>q.remove(),2000)}
+function finishWash(){const rew=W.c0<98;W.p=0;W.c0=S.cle;
+ document.querySelectorAll('#foam .fm').forEach(f=>f.classList.add('pop'));setTimeout(()=>{$('foam').innerHTML=''},700);
+ const r=$('rocky').getBoundingClientRect();for(let i=0;i<16;i++)floatBub(r.left+r.width*(.15+rnd()*.7),r.top+r.height*(.1+rnd()*.55));
+ if(rew){S.coins+=3;gain(4);toast('Bersih & wangi! +🪙3 🫧')}else{toast('Rocky sudah bersih penuh, tidak dapat koin 🫧')}sfx('pop');
+ if($('wp'))$('wp').style.width='0%';render()}
+$('scene').addEventListener('pointerdown',e=>{sx=e.clientX;
+ if(S.room==1&&!S.dead&&inRocky(e)){if(S.sl)return;SC={x:e.clientX,y:e.clientY,t:0,r:0};if(W.p==0){W.c0=S.cle;if(S.cle>=98)toast('Rocky sudah bersih penuh, tidak dapat koin 🫧')}$('soapc').style.display='block';soapMove(e);try{$('scene').setPointerCapture(e.pointerId)}catch(_){}}});
+$('scene').addEventListener('pointermove',e=>{if(!SC)return;soapMove(e);const dx=e.clientX-SC.x,dy=e.clientY-SC.y,d=Math.hypot(dx,dy);if(d<4)return;SC.x=e.clientX;SC.y=e.clientY;
+ $('soapc').style.transform=`translate(-50%,-50%) rotate(${Math.max(-25,Math.min(25,dx*2))}deg)`;
+ if(!inRocky(e))return;
+ W.p+=d;SC.t+=d;S.cle=cl(S.cle+d*.045);while(SC.t>=14){SC.t-=14;addFoam(e);if(Date.now()-(SC.s||0)>110){SC.s=Date.now();sfx('foam')}}
+ if($('wp'))$('wp').style.width=Math.min(100,W.p/NEED*100)+'%';
+ if(Date.now()-SC.r>150){SC.r=Date.now();render()}
+ if(W.p>=NEED)finishWash()});
+$('scene').addEventListener('pointerup',e=>{if(SC){endScrub();render();sx=null;return}if(sx!=null&&Math.abs(e.clientX-sx)>60)setRoom(S.room+(e.clientX<sx?1:-1));sx=null});
+$('scene').addEventListener('pointercancel',()=>{endScrub();sx=null});
+function drag(e,i){e.preventDefault();if(S.sl||S.dead)return toast(S.dead?'Rocky meninggal':'Rocky sedang tidur 💤');const it=T[i],g=document.createElement('div');g.className='ghost';g.textContent=it[1];document.body.appendChild(g);
+ const mv=v=>{g.style.left=v.clientX-20+'px';g.style.top=v.clientY-20+'px'};mv(e);
+ const up=v=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);g.remove();const r=$('rocky').getBoundingClientRect();if(v.clientX>r.left+20&&v.clientX<r.right-20&&v.clientY>r.top&&v.clientY<r.top+r.height*.7)use(it)};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)}
+function use(it){const f=it[3];if(S.inv[it[0]]<=0)return toast('Stok habis! Beli di 📱 Shopee');if(f.med&&!S.sick)return toast('Rocky tidak sakit');
+ S.inv[it[0]]--;for(const k in f){if(k=='xp')gain(f.xp);else if(k=='med'){S.sick=0;S.bad=0;S.hun=cl(S.hun+20);S.ene=cl(S.ene+20);toast('Rocky sembuh! 💚');sfx('win')}else S[k]=cl(S[k]+f[k])}
+ S.coins+=3;sfx('eat');if(!f.med)toast('Nyam! +🪙3 😋');renderRoom();render()}
+function clean(id){S.poops=S.poops.filter(p=>p.id!=id);S.coins+=2;gain(2);toast('Bersih! +🪙2');sfx('clean');renderPoop();render()}
+function sleep(){if(S.dead)return;S.sl=!S.sl;S.auto=0;sfx('lamp');setTimeout(()=>sfx(S.sl?'sleep':'wake'),180);toast(S.sl?'Lampu mati... Zzz':'Selamat pagi!');render()}
+function tick(){if(S.dead||window.cutOn||$('menu').style.display!='none')return;const t=S.speed,m=t*CFG.decay/60;
+ if(S.sl){S.ene=cl(S.ene+t*.5);S.hun=cl(S.hun-m)}else{S.hun=cl(S.hun-m);S.hap=cl(S.hap-m);S.ene=cl(S.ene-m)}
+ S.cle=cl(S.cle-m*(1+S.poops.length));
+ if(rnd()<t/CFG.poop&&S.poops.length<4){const us=S.poops.map(p=>p.s),fr=[0,1,2,3].filter(i=>!us.includes(i)),sl=fr[Math.floor(rnd()*fr.length)],x=Math.max(30,Math.min(48,42+S.wx/4.2))+(sl-1.5)*14+rnd()*4-2;S.poops.push({id:Date.now()+rnd(),r:S.room,x:x,s:sl,y:2+rnd()*12});renderPoop()}
+ if(S.poops.length>=3)S.hap=cl(S.hap-m);
+ wander();if(S.hun<5||S.ene<5)S.bad+=t;else if(!S.sick)S.bad=Math.max(0,S.bad-t);
+ if(S.bad>=300&&!S.sick){S.sick=1;toast('Rocky sakit! Beri obat 💊');sfx('sick')}if(S.bad>=900&&S.sick)die();render()}
+function die(){S.dead=1;render();M('<h2 style="text-align:center;margin:4px">😢 Rocky meninggal</h2><p style="text-align:center;font-size:13px">Rocky terlalu lama lapar/kelelahan.</p><button class="y" style="width:100%" onclick="revive()">✨ Revive Rocky</button>')}
+function revive(){S.dead=0;S.sick=0;S.bad=0;S.hun=S.cle=S.hap=S.ene=50;S.poops=[];closeO();renderRoom();render();toast('Rocky hidup lagi!')}
+function M(h){clearInterval(G.t);setTrack('main');$('box').innerHTML=tr(h);$('ov').className='ov on'}function closeO(){clearInterval(G.t);setTrack('main');$('ov').className='ov'}
+function phone(){if(S.dead)return;M('<b>📱 HP Rocky</b><div class="gl"><button onclick="games(\'phone\')" style="padding:16px">🎮<br>Games</button><button onclick="shop()" style="padding:16px;background:#ffb5a0">🛍️<br>Shopee</button><button onclick="grab()" style="padding:16px;background:#a8ecc0">🚗<br>Grab</button><button class="y" onclick="closeO()" style="padding:16px">✖<br>Tutup</button></div>')}
+/* ===== MINI GAMES: 6 game, tiap game punya layar instruksi + tombol kembali ===== */
+const GM={
+car:{n:'🚗 Mobil-mobilan',how:['Ketuk sisi <b>kiri</b> layar game → pindah jalur ke kiri','Ketuk sisi <b>kanan</b> → pindah jalur ke kanan','Ambil 🪙 koin, hindari 🚧 rintangan'],goal:'Kumpulkan koin sebanyak mungkin sebelum waktu habis. Menabrak rintangan = game selesai.'},
+fly:{n:'🐦 Rocky Terbang',how:['<b>Ketuk</b> layar untuk membuat Rocky mengepak ke atas','Lepaskan agar Rocky turun perlahan','Lewati celah di antara pipa hijau'],goal:'Lewati sebanyak mungkin pipa. Menabrak pipa, langit, atau tanah = selesai.'},
+catch:{n:'🧺 Tangkap Makanan',how:['<b>Geser jarimu</b> (atau mouse) ke kiri/kanan untuk menggerakkan Rocky','Tangkap makanan yang jatuh 🍎🍔🍰','Hindari batu 🪨 — kena batu nyawa berkurang'],goal:'Tangkap makanan sebanyak mungkin. Kamu punya 3 nyawa ❤️.'},
+whack:{n:'🔨 Ketuk Rocky',how:['Rocky muncul acak dari lubang — <b>ketuk</b> secepatnya!','Jangan ketuk Rocky yang <b>kotor</b> (skor berkurang)','Waktu bermain 30 detik'],goal:'Dapatkan skor setinggi mungkin dalam 30 detik.'},
+memory:{n:'🃏 Pasangan Kartu',how:['Ketuk kartu untuk membukanya','Cari dua kartu bergambar sama','Kartu yang cocok akan terkunci hijau'],goal:'Cocokkan 6 pasang kartu dengan langkah sesedikit mungkin — makin sedikit langkah, makin besar skor.'},
+jump:{n:'🏃 Rocky Lompat',how:['<b>Ketuk</b> layar untuk melompat','Lompati rintangan 🌵🪨🚧 yang datang dari kanan','Makin lama, makin cepat'],goal:'Lompati rintangan sebanyak mungkin tanpa menabraknya.'}};
+const GME={
+car:{n:'🚗 Toy Car',how:['Tap the <b>left</b> side of the game screen → move to the left lane','Tap the <b>right</b> side → move to the right lane','Grab 🪙 coins, avoid 🚧 obstacles'],goal:'Collect as many coins as you can before time runs out. Hitting an obstacle ends the game.'},
+fly:{n:'🐦 Flappy Rocky',how:['<b>Tap</b> the screen to make Rocky flap upward','Release and Rocky slowly sinks','Fly through the gaps between the green pipes'],goal:'Pass as many pipes as possible. Hitting a pipe, the sky or the ground ends the game.'},
+catch:{n:'🧺 Catch the Food',how:['<b>Slide your finger</b> (or mouse) left/right to move Rocky','Catch the falling food 🍎🍔🍰','Avoid rocks 🪨 — each hit costs a life'],goal:'Catch as much food as you can. You have 3 lives ❤️.'},
+whack:{n:'🔨 Whack Rocky',how:['Rocky pops out of random holes — <b>tap</b> him fast!','Do not tap the <b>dirty</b> Rocky (you lose points)','You have 30 seconds'],goal:'Get the highest score within 30 seconds.'},
+memory:{n:'🃏 Card Match',how:['Tap a card to flip it','Find two cards with the same picture','Matched cards lock in green'],goal:'Match all 6 pairs using as few moves as possible — fewer moves, higher score.'},
+jump:{n:'🏃 Rocky Jump',how:['<b>Tap</b> the screen to jump','Jump over 🌵🪨🚧 coming from the right','It gets faster over time'],goal:'Jump over as many obstacles as you can without hitting them.'}};
+const gmx=k=>S.lang=='en'?GME[k]:GM[k];
+function games(from){if(S.dead)return;if(from)G.from=from;if(S.sl)return toast('Rocky sedang tidur 💤');
+ M(`<b>🎮 Mini Games</b><div class="gl">${Object.keys(GM).map(k=>`<button onclick="intro('${k}')">${gmx(k).n}</button>`).join('')}</div>${G.from=='phone'?'<button class="y" style="width:100%" onclick="phone()">← Kembali ke HP</button>':'<button class="y" style="width:100%" onclick="closeO()">🏠 Kembali ke ruangan</button>'}`)}
+function intro(k){const g=gmx(k),tired=S.ene<15;
+ M(`<b>${g.n}</b><div class="how"><b>Cara bermain:</b><ol>${g.how.map(x=>`<li>${x}</li>`).join('')}</ol><div>🎯 <b>Tujuan:</b> ${g.goal}</div><div>🎁 <b>Hadiah:</b> ${L('skor × '+CFG.reward+' koin, Rocky jadi 😊 tapi ⚡ berkurang','score × '+CFG.reward+' coins, Rocky gets 😊 but loses ⚡')}</div>${tired?'<div style="color:#c0392b"><b>'+L('Rocky terlalu capek untuk main.','Rocky is too tired to play.')+'</b> '+L('Biarkan dia istirahat dulu 😴','Let him rest first 😴')+'</div>':''}</div><div class="vs"><button class="y" ${tired?'disabled':''} onclick="mini('${k}')">▶ MULAI</button><button onclick="games()">← Kembali ke menu game</button></div>`)}
+function endGame(k,sc){sfx(sc>0?'win':'bad');const rw=sc*CFG.reward;S.coins+=rw;S.hap=cl(S.hap+25);S.ene=cl(S.ene-15);gain(10+rw);render();
+ M(`<b>Selesai! ${gmx(k).n}</b><p style="text-align:center;font-size:15px;margin:8px 0">Skor <b>${sc}</b> → +🪙${rw}<br>Rocky jadi lebih senang! 😊</p><div class="vs"><button class="y" onclick="intro('${k}')">🔁 Main lagi</button><button onclick="games()">🎮 Kembali ke menu game</button><button onclick="closeO()">🏠 Kembali ke ruangan</button></div>`)}
+const RI=new Image();RI.src='img/Rocky_Default.png';
+const gHead=(k,extra)=>`<b>${gmx(k).n}</b> <span style="font-size:12px" id="gs">Skor: 0</span>${extra||''}`;
+const stopBtn='<div class="vs" style="margin-top:6px"><button onclick="games()">⏹ Berhenti</button></div>';
+function mini(k){if(S.ene<15)return intro(k);
+ if(k=='whack')return whack();if(k=='memory')return memory();
+ M(gHead(k)+`<canvas id="cv" class="gc" width="300" height="380"></canvas>`+stopBtn);setTrack(k);
+ const c=$('cv'),x=c.getContext('2d');x.font='34px serif';x.textAlign='center';let f=0,sc=0,lane=1,ob=[],y=190,vy=0,pp=[],dead=0,px=150,lives=3,it=[],ry=0,rvy=0;
+ const setS=()=>$('gs').textContent=tr(tr('Skor: '))+sc+(k=='catch'?'  '+'❤️'.repeat(Math.max(0,lives)):'');
+ c.onpointerdown=e=>{if(k=='car')lane=Math.max(0,Math.min(2,lane+(e.offsetX<c.clientWidth/2?-1:1)));else if(k=='fly'){vy=-6;sfx('flap')}else if(k=='jump'&&ry==0){rvy=-10.5;sfx('jump')}else if(k=='catch')px=Math.max(32,Math.min(268,e.offsetX/c.clientWidth*300))};
+ c.onpointermove=e=>{if(k=='catch')px=Math.max(32,Math.min(268,e.offsetX/c.clientWidth*300))};
+ const rk=(cx,by,w)=>{const h=w*1.5;x.drawImage(RI,cx-w/2,by-h*323/480,w,h)};
+ if(k=='catch')setS();
+ G.t=setInterval(()=>{f++;
+  if(k=='car'){x.fillStyle='#777';x.fillRect(0,0,300,380);x.fillStyle='#fff';for(let a=1;a<3;a++)for(let j=0;j<8;j++)x.fillRect(a*100-2,((j*50+f*6)%400)-20,4,25);
+   if(f%25==0)ob.push({l:Math.floor(rnd()*3),y:-30,c:rnd()<.45});
+   ob.forEach(o=>{o.y+=6;x.fillText(o.c?'🪙':'🚧',o.l*100+50,o.y);if(!o.d&&o.y>300&&o.y<360&&o.l==lane){o.d=1;if(o.c){sc++;setS();sfx('coin')}else{dead=1;sfx('bad')}}});ob=ob.filter(o=>o.y<400);x.fillText('🚗',lane*100+50,350);if(f>800)dead=1}
+  else if(k=='fly'){x.fillStyle='#bfe7ff';x.fillRect(0,0,300,380);vy+=.45;y+=vy;if(f%80==1)pp.push({x:300,g:60+rnd()*180});
+   pp.forEach(p=>{p.x-=2.6;x.fillStyle='#7fd18f';x.fillRect(p.x,0,44,p.g);x.fillRect(p.x,p.g+120,44,380);if(!p.d&&p.x+44<60){p.d=1;sc++;setS()}if(p.x<92&&p.x+44>58&&(y<p.g+14||y>p.g+106))dead=1});
+   pp=pp.filter(p=>p.x>-50);if(y>370||y<0)dead=1;const fl=Math.sin(f*(vy<0?.9:.45)),ww=46,hh=ww*1.5;x.save();x.translate(75,y);x.rotate(Math.max(-.5,Math.min(.6,vy*.06)));
+   const wing=(sg)=>{x.save();x.translate(sg*15,2);x.rotate(sg*(-.35-fl*.7));x.fillStyle='#fff';x.strokeStyle='#2b2433';x.lineWidth=2.5;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(sg*18,-26,sg*40,-14);x.quadraticCurveTo(sg*34,-6,sg*38,2);x.quadraticCurveTo(sg*28,2,sg*30,10);x.quadraticCurveTo(sg*18,8,sg*14,14);x.quadraticCurveTo(sg*4,10,0,0);x.closePath();x.fill();x.stroke();x.restore()};
+   wing(-1);x.drawImage(RI,-ww/2,-hh*170/480,ww,hh);wing(1);x.restore()}
+  else if(k=='catch'){x.fillStyle='#ffe9f3';x.fillRect(0,0,300,380);x.fillStyle='#c9f2dc';x.fillRect(0,350,300,30);
+   if(f%26==0)it.push({x:20+rnd()*260,y:-20,g:rnd()<.78?['🍎','🍔','🍰','🍌'][Math.floor(rnd()*4)]:'🪨'});
+   const sp=3.2+f/700;it.forEach(o=>{o.y+=sp;x.fillText(o.g,o.x,o.y);if(!o.d&&o.y>300&&o.y<370&&Math.abs(o.x-px)<38){o.d=1;if(o.g=='🪨'){lives--;sfx('bad')}else{sc++;sfx('coin')}setS()}});it=it.filter(o=>o.y<400&&!o.d);
+   rk(px,372,80);if(lives<=0||f>1300)dead=1}
+  else if(k=='jump'){x.fillStyle='#d9f0ff';x.fillRect(0,0,300,380);x.fillStyle='#c9f2dc';x.fillRect(0,320,300,60);x.fillStyle='#2b2433';x.fillRect(0,320,300,3);
+   rvy+=.6;ry+=rvy;if(ry>=0){ry=0;rvy=0}
+   if(f%Math.max(38,86-Math.floor(f/18))==0)ob.push({x:310,g:['🌵','🪨','🚧'][Math.floor(rnd()*3)],h:34});
+   const sp=5+f/500;ob.forEach(o=>{o.x-=sp;x.fillText(o.g,o.x+14,320);if(!o.d&&o.x+28<60){o.d=1;sc++;setS()}
+    if(o.x+4<100&&o.x+24>66&&ry>-(o.h-6))dead=1});ob=ob.filter(o=>o.x>-40);
+   rk(84,320+ry,64);if(f>1500)dead=1}
+  if(dead){clearInterval(G.t);endGame(k,sc)}},30)}
+function whack(){const k='whack';let sc=0,t=30,hole=Array(9).fill(0),kind=Array(9).fill(0);
+ M(gHead(k)+` <span style="font-size:12px" id="gt">⏱ 30</span><div class="gm g3" id="gg">${hole.map((_,i)=>`<div class="hole" id="h${i}" onpointerdown="G.hit(${i})"><img src="img/Rocky_Default.png" alt=""></div>`).join('')}</div>`+stopBtn);setTrack(k);
+ const show=i=>{const e=$('h'+i);if(!e)return;e.className='hole'+(hole[i]>0?' up':'');e.firstChild.src='img/Rocky_'+(kind[i]?'Kotor':'Default')+'.png'};
+ G.hit=i=>{if(hole[i]<=0)return;sfx(kind[i]?'bad':'hit');hole[i]=0;sc=Math.max(0,sc+(kind[i]?-1:1));show(i);$('h'+i).classList.add('hit');setTimeout(()=>$('h'+i)&&$('h'+i).classList.remove('hit'),160);$('gs').textContent=tr(tr('Skor: '))+sc};
+ let n=0;G.t=setInterval(()=>{if(!$('gg')){clearInterval(G.t);return}n++;
+  if(n%10==0){t--;$('gt').textContent='⏱ '+t}
+  for(let i=0;i<9;i++)if(hole[i]>0&&--hole[i]==0)show(i);
+  const gap=Math.max(4,10-Math.floor((30-t)/5));if(n%gap==0){const i=Math.floor(rnd()*9);if(hole[i]<=0){hole[i]=Math.max(6,13-Math.floor((30-t)/4));kind[i]=rnd()<.22?1:0;show(i)}}
+  if(t<=0){clearInterval(G.t);endGame(k,sc)}},100)}
+function memory(){const k='memory',ic=['🍎','🍔','🍰','🧸','⚽','🦆'],dk=[...ic,...ic].sort(()=>rnd()-.5);let op=[],lock=0,mv=0,ok=0;
+ M(gHead(k,' <span style="font-size:12px" id="gm2">Langkah: 0</span>')+`<div class="gm g4" id="mm">${dk.map((e,i)=>`<button class="cd" id="c${i}" onclick="G.flip(${i})">❓</button>`).join('')}</div>`+stopBtn);setTrack(k);
+ G.flip=i=>{if(lock||op.includes(i)||!$('mm')||$('c'+i).classList.contains('d'))return;sfx('flip');const b=$('c'+i);b.textContent=dk[i];b.classList.add('f');op.push(i);
+  if(op.length==2){mv++;$('gm2').textContent=tr('Langkah: ')+mv;const[a,c]=op;
+   if(dk[a]==dk[c]){sfx('match');ok++;$('c'+a).className='cd d';$('c'+c).className='cd d';op=[];$('gs').textContent=tr(tr('Skor: '))+ok*3;
+    if(ok==6)setTimeout(()=>{if($('mm'))endGame(k,Math.max(3,20-Math.max(0,mv-6)*2))},500)}
+   else{lock=1;setTimeout(()=>{if(!$('mm'))return;[a,c].forEach(j=>{$('c'+j).textContent='❓';$('c'+j).className='cd'});op=[];lock=0},700)}}}}
+/* ===== Shopee, outfit, Grab, pengaturan ===== */
+function shop(){let h='<b>🛍️ Shopee</b><div class="lst"><h4>Makanan & obat</h4>';
+ FOOD.forEach(f=>h+=`<div class="row"><span>${f[1]} ${f[2]} (stok ${S.inv[f[0]]})</span><button onclick="buy('f','${f[0]}')">🪙 ${f[4]}</button></div>`);h+='<h4>Dekor ruangan</h4>';
+ DEC.forEach(x=>h+=`<div class="row"><span><img class="th" src="img/dekor/${x[1]}.svg" alt="">${x[2]} <small>(${R[x[4]].n})</small></span><button onclick="buy('d','${x[0]}')" ${S.decor[x[0]]?'disabled':''}>${S.decor[x[0]]?'Dimiliki':'🪙 '+x[3]}</button></div>`);h+='<h4>Warna kulit</h4>';
+ SK.forEach((s,i)=>h+=`<div class="row"><span>🎨 ${s[0]}</span><button onclick="buy('s',${i})">${S.own[s[1]]?(S.hue==s[1]?'Dipakai':'Pakai'):'🪙 '+s[2]}</button></div>`);M(h+'</div><button class="y" style="width:100%;margin-top:6px" onclick="phone()">Kembali</button>')}
+function buy(t,k){let p;if(t=='f'){const f=FOOD.find(a=>a[0]==k);p=f[4];if(S.coins<p)return toast('Koin kurang!');S.coins-=p;S.inv[k]++}
+ else if(t=='d'){const x=DEC.find(a=>a[0]==k);if(S.coins<x[3])return toast('Koin kurang!');S.coins-=x[3];S.decor[k]=1}
+ else{const s=SK[k];if(!S.own[s[1]]){if(S.coins<s[2])return toast('Koin kurang!');S.coins-=s[2];S.own[s[1]]=1}S.hue=s[1]}
+ renderRoom();render();shop()}
+function outfit(){if(S.dead)return;let h='<b>👕 Outfit</b><div class="lst">';const cur=JSON.stringify(S.out||{});
+ OUT.forEach((o,i)=>{const on=JSON.stringify(o[1])==cur;h+=`<div class="row"><span style="display:flex;align-items:center;gap:8px"><span class="pv"><img src="img/Rocky_Default.png" alt="">${ofSVG(o[1],'Default')}</span>${o[0]}</span><button class="${on?'on':''}" onclick="wear(${i})" ${S.lv<o[2]?'disabled':''}>${S.lv<o[2]?'🔒 Lv '+o[2]:on?'Dipakai':'Pakai'}</button></div>`});
+ M(h+'</div><button class="y" style="width:100%;margin-top:6px" onclick="closeO()">Tutup</button>')}
+function wear(i){S.out=OUT[i][1];render();toast('Outfit dipakai!');outfit()}
+function grab(){let h='<b>🚗 Grab</b>';TR.forEach((t,i)=>h+=`<div class="row"><span>${t[0]}</span><button onclick="trip(${i})">🪙 ${t[1]}</button></div>`);M(h+'<button class="y" style="width:100%" onclick="phone()">Kembali</button>')}
+function trip(i){const t=TR[i];if(S.sl)return toast('Rocky sedang tidur 💤');if(S.coins<t[1])return M('<p style="text-align:center"><b>Koin kurang!</b></p><button class="y" style="width:100%" onclick="grab()">Kembali</button>');S.coins-=t[1];render();closeO();
+ cutscene(i,()=>{const f=t[2];for(const k in f){if(k=='xp')gain(f.xp);else if(k=='med'){S.sick=0;S.bad=0;S.hun=cl(S.hun+30);S.ene=cl(S.ene+30)}else S[k]=cl(S[k]+f[k])}render();M(`<h3 style="text-align:center">Sampai di ${t[0]}!<br>${f.med?'Rocky diperiksa & pulih 💚':'Rocky senang jalan-jalan 😊'}</h3><button class="y" style="width:100%" onclick="closeO()">Pulang</button>`)})}
+function openSet(g){M(`<b>PENGATURAN</b><div class="row"><span>Bahasa</span><span><button class="${S.lang=='id'?'on':''}" onclick="setLang('id',${g})">Indonesia</button> <button class="${S.lang=='en'?'on':''}" onclick="setLang('en',${g})">English</button></span></div><div class="row"><span>Notifikasi</span><input type="checkbox" ${S.nt?'checked':''} onchange="S.nt=this.checked"></div><div class="row"><span>Musik</span><input type="checkbox" ${S.mu?'checked':''} onchange="setMusic(this.checked)"></div><div class="row"><span>Efek suara</span><input type="checkbox" ${S.sf?'checked':''} onchange="S.sf=this.checked?1:0;sfx('coin')"></div><div class="row"><span>Kecepatan waktu</span><span><button class="${S.speed==1?'on':''}" onclick="S.speed=1;openSet(${g})">Normal</button> <button class="${S.speed==30?'on':''}" onclick="S.speed=30;openSet(${g})">Demo x30</button></span></div><div style="font-size:11px">Normal: tiap status turun 1 per menit.</div><div style="font-size:10px;margin-top:6px"><b>AI log (state Rocky)</b><br>${AL.join("<br>")||"-"}</div>${g?'<button style="width:100%;margin-top:6px" onclick="closeO();$(\'menu\').style.display=\'flex\'">Menu utama</button>':''}<button class="y" style="width:100%;margin-top:6px" onclick="closeO()">KEMBALI</button>`)}
+function chkRot(){const t=(navigator.maxTouchPoints>0)||matchMedia('(pointer:coarse)').matches;document.documentElement.classList.toggle('needrot',t&&innerWidth>innerHeight&&innerHeight<640)}
+chkRot();addEventListener('resize',chkRot);addEventListener('orientationchange',()=>setTimeout(chkRot,200));
+document.addEventListener('pointerdown',()=>lockPortrait(),{once:true,capture:true});
+function lockPortrait(){try{const o=screen.orientation;if(!o||!o.lock||!matchMedia('(pointer:coarse)').matches)return;
+ o.lock('portrait').catch(()=>{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().then(()=>o.lock('portrait')).catch(()=>{})})}catch(e){}}
+function start(){lockPortrait();$('menu').style.display='none';musicOn();fit();renderRoom();render()}
+function bye(){$('menu').innerHTML='<h2 style="color:#6a4aa8;text-align:center">'+tr('Terima kasih sudah bermain!')+' 💜</h2><button style="max-width:260px;background:var(--mint)" onclick="location.reload()">'+tr('Kembali ke menu')+'</button>';musicOff()}
+applyLang();renderRoom();render();setInterval(tick,1000);
+</script><script src="cutscene.js"></script></body></html>
